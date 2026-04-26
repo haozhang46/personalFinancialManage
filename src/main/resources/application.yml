@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: personal-finance-backend
+  jackson:
+    time-zone: Asia/Shanghai
+
+server:
+  port: 8080
