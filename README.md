@@ -1,23 +1,24 @@
-# Personal Finance Backend
+# Personal Finance Platform
 
-Minimal Spring Boot backend bootstrap for the personal finance platform.
+Monorepo: Spring Boot backend + Vue3 admin (`web/`) + uniapp (`miniapp/`) + shared `@pfm/api-client`.
 
-## Local development
-
-Start local infrastructure:
+## Backend
 
 ```bash
 docker compose up -d
-```
-
-Run the application with local settings:
-
-```bash
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+./mvnw test
 ```
 
-Run the focused bootstrap test:
+## Web admin
 
 ```bash
-./mvnw -q -Dtest=ContextLoadTest test
+pnpm install
+pnpm --filter @pfm/web dev
+```
+
+## Miniapp
+
+```bash
+pnpm --filter @pfm/miniapp dev
 ```

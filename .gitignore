@@ -1,2 +1,8 @@
 .omx/
 .m2/
+node_modules/
+dist/
+.env
+.superpowers/
+.claude/
+target/
