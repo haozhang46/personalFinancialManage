@@ -57,12 +57,11 @@ class SecurityIntegrationTest {
 
     @Test
     @Sql(scripts = "/sql/clean-users.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-    void authenticatedCategoriesWithBearerAndUserIdHeaderReturns200() throws Exception {
+    void authenticatedCategoriesWithBearerTokenReturns200() throws Exception {
         var auth = JwtTestSupport.register(mockMvc, "categories@test.com");
 
         mockMvc.perform(get("/api/categories")
-                        .header("Authorization", JwtTestSupport.bearer(auth.token()))
-                        .header("X-User-Id", auth.userId()))
+                        .header("Authorization", JwtTestSupport.bearer(auth.token())))
                 .andExpect(status().isOk());
     }
 }

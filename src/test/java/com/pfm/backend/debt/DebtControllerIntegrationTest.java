@@ -25,7 +25,6 @@ class DebtControllerIntegrationTest {
 
         mockMvc.perform(post("/api/debts")
                         .header("Authorization", JwtTestSupport.bearer(auth.token()))
-                        .header("X-User-Id", auth.userId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"BORROW\",\"name\":\"房贷\",\"principal\":\"500000.00\",\"interestRate\":4.2,\"installment\":\"4500.00\",\"startDate\":\"2025-01-01\"}"))
                 .andExpect(status().isCreated())

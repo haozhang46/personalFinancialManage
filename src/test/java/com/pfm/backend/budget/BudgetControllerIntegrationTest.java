@@ -25,7 +25,6 @@ class BudgetControllerIntegrationTest {
 
         mockMvc.perform(post("/api/budgets")
                         .header("Authorization", JwtTestSupport.bearer(auth.token()))
-                        .header("X-User-Id", auth.userId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"yearMonth\":\"2026-05\",\"category\":\"餐饮\",\"amount\":\"3000.00\"}"))
                 .andExpect(status().isCreated())

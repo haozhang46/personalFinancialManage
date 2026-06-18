@@ -11,8 +11,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.pfm.backend.category.service.CategoryService;
 import com.pfm.backend.category.web.CategoryController;
 import com.pfm.backend.common.web.GlobalExceptionHandler;
+import com.pfm.backend.security.CurrentUserArgumentResolver;
 import com.pfm.backend.security.JwtAuthenticationFilter;
 import com.pfm.backend.security.JwtTokenProvider;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -20,10 +24,12 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(CategoryController.class)
-@Import(GlobalExceptionHandler.class)
+@Import({GlobalExceptionHandler.class, CurrentUserArgumentResolver.class})
 @AutoConfigureMockMvc(addFilters = false)
 class GlobalExceptionHandlerTest {
 
@@ -39,10 +45,20 @@ class GlobalExceptionHandlerTest {
     @MockBean
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    @BeforeEach
+    void authenticateUser() {
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(1L, null, List.of()));
+    }
+
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
     @Test
     void validationError_returnsStructuredApiError() throws Exception {
         mockMvc.perform(post("/api/categories")
-                .header("X-User-Id", "1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"))
                 .andExpect(status().isBadRequest())
@@ -58,7 +74,6 @@ class GlobalExceptionHandlerTest {
                 .thenThrow(new IllegalArgumentException("Category not found"));
 
         mockMvc.perform(put("/api/categories/1")
-                .header("X-User-Id", "1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"name\":\"餐饮\"}"))
                 .andExpect(status().isNotFound())

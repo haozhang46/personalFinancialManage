@@ -53,11 +53,9 @@ class AuthControllerIntegrationTest {
 
         String body = loginResult.getResponse().getContentAsString();
         String token = JsonPath.read(body, "$.token");
-        Number userId = JsonPath.read(body, "$.user.id");
 
         mockMvc.perform(get("/api/categories")
-                        .header("Authorization", JwtTestSupport.bearer(token))
-                        .header("X-User-Id", userId.longValue()))
+                        .header("Authorization", JwtTestSupport.bearer(token)))
                 .andExpect(status().isOk());
     }
 

@@ -26,15 +26,13 @@ class CategoryControllerIntegrationTest {
 
         mockMvc.perform(post("/api/categories")
                         .header("Authorization", JwtTestSupport.bearer(auth.token()))
-                        .header("X-User-Id", auth.userId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"餐饮\",\"type\":\"EXPENSE\",\"icon\":\"food\",\"sortOrder\":1}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("餐饮"));
 
         mockMvc.perform(get("/api/categories")
-                        .header("Authorization", JwtTestSupport.bearer(auth.token()))
-                        .header("X-User-Id", auth.userId()))
+                        .header("Authorization", JwtTestSupport.bearer(auth.token())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("餐饮"));
     }
