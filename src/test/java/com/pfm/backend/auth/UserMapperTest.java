@@ -17,7 +17,7 @@ class UserMapperTest {
     @Autowired UserMapper userMapper;
 
     @Test
-    @Sql(statements = "DELETE FROM user_account", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+    @Sql(scripts = "/sql/clean-users.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
     void insertAndFindByEmail() {
         var user = new UserAccount(null, "test@example.com", "hash", "Test User", null);
         userMapper.insert(user);

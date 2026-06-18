@@ -13,3 +13,8 @@ spring:
   autoconfigure:
     exclude:
       - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+
+pfm:
+  jwt:
+    secret: dev-secret-key-at-least-32-characters-long-for-hmac
+    expiration-ms: 604800000
