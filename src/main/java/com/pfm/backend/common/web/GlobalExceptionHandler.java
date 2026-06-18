@@ -16,9 +16,9 @@ public class GlobalExceptionHandler {
         List<String> details = exception.getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map(error -> error.getField() + ":" + error.getDefaultMessage())
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .toList();
-        return new ApiError("VALIDATION_ERROR", "Request validation failed", details);
+        return new ApiError("VALIDATION_ERROR", "Validation failed", details);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
