@@ -1,8 +1,9 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/pfm
+    url: jdbc:mysql://localhost:3306/pfm?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: pfm
     password: pfm
+    driver-class-name: com.mysql.cj.jdbc.Driver
   data:
     redis:
       host: localhost
