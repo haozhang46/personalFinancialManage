@@ -1,24 +1,11 @@
-# Personal Finance Platform
+# Personal Finance Platform (Backend)
 
-Monorepo: Spring Boot backend + Vue3 admin (`web/`) + uniapp (`miniapp/`) + shared `@pfm/api-client`.
+Spring Boot API for personal finance management. Frontend lives in sibling repo [`personalFinancialManageUI`](../personalFinancialManageUI).
 
-## Backend
+## Run
 
 ```bash
 docker compose up -d
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ./mvnw test
-```
-
-## Web admin
-
-```bash
-pnpm install
-pnpm --filter @pfm/web dev
-```
-
-## Miniapp
-
-```bash
-pnpm --filter @pfm/miniapp dev
 ```
