@@ -123,4 +123,51 @@ class LedgerControllerIntegrationTest {
                         .header("Authorization", JwtTestSupport.bearer(other.token())))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    @Sql(scripts = "/sql/clean-users.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+    void createRejectsInvalidEntryType() throws Exception {
+        var auth = JwtTestSupport.register(mockMvc, "validate-type@test.com");
+
+        mockMvc.perform(post("/api/ledger/entries")
+                        .header("Authorization", JwtTestSupport.bearer(auth.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "entryDate":"2026-05-15",
+                                  "entryType":"INVALID",
+                                  "amount":"10.00",
+                                  "category":"餐饮"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.details[0]").value(org.hamcrest.Matchers.containsString("entryType")));
+    }
+
+    @Test
+    @Sql(scripts = "/sql/clean-users.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+    void createRejectsInvalidAmountAndPagination() throws Exception {
+        var auth = JwtTestSupport.register(mockMvc, "validate-parse@test.com");
+
+        mockMvc.perform(post("/api/ledger/entries")
+                        .header("Authorization", JwtTestSupport.bearer(auth.token()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "entryDate":"2026-05-15",
+                                  "entryType":"EXPENSE",
+                                  "amount":"not-a-number",
+                                  "category":"餐饮"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+
+        mockMvc.perform(get("/api/ledger/entries")
+                        .header("Authorization", JwtTestSupport.bearer(auth.token()))
+                        .param("page", "-1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
 }

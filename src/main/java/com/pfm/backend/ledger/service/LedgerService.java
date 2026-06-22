@@ -4,8 +4,6 @@ import com.pfm.backend.ledger.domain.LedgerEntry;
 import com.pfm.backend.ledger.mapper.LedgerEntryMapper;
 import com.pfm.backend.ledger.web.dto.*;
 import org.springframework.stereotype.Service;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -19,9 +17,9 @@ public class LedgerService {
     public LedgerEntryResponse create(Long userId, CreateLedgerEntryRequest req) {
         LedgerEntry entry = new LedgerEntry();
         entry.setUserId(userId);
-        entry.setEntryDate(LocalDate.parse(req.entryDate()));
+        entry.setEntryDate(req.entryDate());
         entry.setEntryType(req.entryType());
-        entry.setAmount(new BigDecimal(req.amount()));
+        entry.setAmount(req.amount());
         entry.setCategory(req.category());
         entry.setMerchantName(req.merchantName());
         entry.setPaymentChannel(req.paymentChannel());
@@ -31,7 +29,7 @@ public class LedgerService {
         return toResponse(ledgerEntryMapper.findByIdAndUserId(entry.getId(), userId));
     }
 
-    public LedgerEntryListResponse list(Long userId, LocalDate startDate, LocalDate endDate,
+    public LedgerEntryListResponse list(Long userId, java.time.LocalDate startDate, java.time.LocalDate endDate,
                                         String category, String entryType, int page, int size) {
         int offset = page * size;
         List<LedgerEntry> entries = ledgerEntryMapper.findByFilter(
@@ -46,9 +44,9 @@ public class LedgerService {
         if (entry == null) {
             throw new IllegalArgumentException("Ledger entry not found");
         }
-        if (req.entryDate() != null) entry.setEntryDate(LocalDate.parse(req.entryDate()));
+        if (req.entryDate() != null) entry.setEntryDate(req.entryDate());
         if (req.entryType() != null) entry.setEntryType(req.entryType());
-        if (req.amount() != null) entry.setAmount(new BigDecimal(req.amount()));
+        if (req.amount() != null) entry.setAmount(req.amount());
         if (req.category() != null) entry.setCategory(req.category());
         if (req.merchantName() != null) entry.setMerchantName(req.merchantName());
         if (req.paymentChannel() != null) entry.setPaymentChannel(req.paymentChannel());
