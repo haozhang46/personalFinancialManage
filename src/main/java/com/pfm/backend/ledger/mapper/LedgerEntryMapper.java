@@ -1,7 +1,10 @@
 package com.pfm.backend.ledger.mapper;
 
+import com.pfm.backend.analytics.domain.CategoryTotal;
+import com.pfm.backend.analytics.domain.DailyBreakdownRow;
 import com.pfm.backend.ledger.domain.LedgerEntry;
 import org.apache.ibatis.annotations.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -87,4 +90,57 @@ public interface LedgerEntryMapper {
                        @Param("endDate") LocalDate endDate,
                        @Param("category") String category,
                        @Param("entryType") String entryType);
+
+    @Select("""
+            SELECT COALESCE(SUM(amount), 0) FROM ledger_entry
+            WHERE user_id = #{userId} AND entry_date = #{date} AND entry_type = #{entryType}
+            """)
+    BigDecimal sumByUserIdAndDateAndType(@Param("userId") Long userId,
+                                         @Param("date") LocalDate date,
+                                         @Param("entryType") String entryType);
+
+    @Select("""
+            SELECT COALESCE(SUM(amount), 0) FROM ledger_entry
+            WHERE user_id = #{userId} AND entry_date >= #{startDate} AND entry_date <= #{endDate}
+              AND entry_type = #{entryType}
+            """)
+    BigDecimal sumByUserIdAndDateRangeAndType(@Param("userId") Long userId,
+                                              @Param("startDate") LocalDate startDate,
+                                              @Param("endDate") LocalDate endDate,
+                                              @Param("entryType") String entryType);
+
+    @Select("""
+            SELECT category, COALESCE(SUM(amount), 0) AS amount
+            FROM ledger_entry
+            WHERE user_id = #{userId} AND entry_date = #{date} AND entry_type = 'EXPENSE'
+            GROUP BY category
+            ORDER BY amount DESC, category ASC
+            """)
+    List<CategoryTotal> sumExpenseByCategoryForDate(@Param("userId") Long userId,
+                                                    @Param("date") LocalDate date);
+
+    @Select("""
+            SELECT category, COALESCE(SUM(amount), 0) AS amount
+            FROM ledger_entry
+            WHERE user_id = #{userId} AND entry_date >= #{startDate} AND entry_date <= #{endDate}
+              AND entry_type = 'EXPENSE'
+            GROUP BY category
+            ORDER BY amount DESC, category ASC
+            """)
+    List<CategoryTotal> sumExpenseByCategoryForDateRange(@Param("userId") Long userId,
+                                                         @Param("startDate") LocalDate startDate,
+                                                         @Param("endDate") LocalDate endDate);
+
+    @Select("""
+            SELECT entry_date AS entryDate,
+                   COALESCE(SUM(CASE WHEN entry_type = 'INCOME' THEN amount ELSE 0 END), 0) AS income,
+                   COALESCE(SUM(CASE WHEN entry_type = 'EXPENSE' THEN amount ELSE 0 END), 0) AS expense
+            FROM ledger_entry
+            WHERE user_id = #{userId} AND entry_date >= #{startDate} AND entry_date <= #{endDate}
+            GROUP BY entry_date
+            ORDER BY entry_date ASC
+            """)
+    List<DailyBreakdownRow> dailyBreakdownByDateRange(@Param("userId") Long userId,
+                                                      @Param("startDate") LocalDate startDate,
+                                                      @Param("endDate") LocalDate endDate);
 }
