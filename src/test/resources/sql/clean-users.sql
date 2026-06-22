@@ -1,3 +1,4 @@
+DELETE FROM agent_confirmation;
 DELETE FROM debt_repayment;
 DELETE FROM debt;
 DELETE FROM import_job;

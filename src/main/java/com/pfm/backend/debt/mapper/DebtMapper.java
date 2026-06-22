@@ -11,9 +11,25 @@ public interface DebtMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(Debt debt);
 
+    @Results(id = "debtResult", value = {
+            @Result(property = "id", column = "id"),
+            @Result(property = "userId", column = "user_id"),
+            @Result(property = "type", column = "type"),
+            @Result(property = "name", column = "name"),
+            @Result(property = "principal", column = "principal"),
+            @Result(property = "interestRate", column = "interest_rate"),
+            @Result(property = "installment", column = "installment"),
+            @Result(property = "startDate", column = "start_date"),
+            @Result(property = "endDate", column = "end_date"),
+            @Result(property = "status", column = "status"),
+            @Result(property = "note", column = "note"),
+            @Result(property = "createdAt", column = "created_at"),
+            @Result(property = "updatedAt", column = "updated_at")
+    })
     @Select("SELECT * FROM debt WHERE user_id = #{userId} ORDER BY status, created_at DESC")
     List<Debt> findByUserId(Long userId);
 
+    @ResultMap("debtResult")
     @Select("SELECT * FROM debt WHERE id = #{id} AND user_id = #{userId}")
     Debt findByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 
