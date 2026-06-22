@@ -20,4 +20,10 @@ public class RedisImportJobQueue implements ImportJobQueue {
     public void publish(Long jobId) {
         redisTemplate.opsForList().rightPush(QUEUE_KEY, String.valueOf(jobId));
     }
+
+    @Override
+    public Long poll() {
+        String jobId = redisTemplate.opsForList().leftPop(QUEUE_KEY);
+        return jobId != null ? Long.valueOf(jobId) : null;
+    }
 }

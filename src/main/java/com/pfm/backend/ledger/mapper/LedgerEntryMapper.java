@@ -17,6 +17,14 @@ public interface LedgerEntryMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insert(LedgerEntry entry);
 
+    @Insert("""
+            INSERT IGNORE INTO ledger_entry (user_id, entry_date, entry_type, amount, category, merchant_name,
+                payment_channel, source_type, source_reference, note)
+            VALUES (#{userId}, #{entryDate}, #{entryType}, #{amount}, #{category}, #{merchantName},
+                #{paymentChannel}, #{sourceType}, #{sourceReference}, #{note})
+            """)
+    int insertIgnoreDuplicate(LedgerEntry entry);
+
     @Results(id = "ledgerEntryResult", value = {
             @Result(property = "id", column = "id"),
             @Result(property = "userId", column = "user_id"),

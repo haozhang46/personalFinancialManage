@@ -7,6 +7,7 @@ public class ImportJob {
     private Long userId;
     private String sourceType;
     private String originalFilename;
+    private String fileContent;
     private String status;
     private int totalRows;
     private int importedRows;
@@ -23,6 +24,8 @@ public class ImportJob {
     public void setSourceType(String sourceType) { this.sourceType = sourceType; }
     public String getOriginalFilename() { return originalFilename; }
     public void setOriginalFilename(String originalFilename) { this.originalFilename = originalFilename; }
+    public String getFileContent() { return fileContent; }
+    public void setFileContent(String fileContent) { this.fileContent = fileContent; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public int getTotalRows() { return totalRows; }
